@@ -1,0 +1,36 @@
+:root {
+  --usqms-primary: #1f4e8c;
+  --bs-primary: #1f4e8c;
+  --bs-primary-rgb: 31, 78, 140;
+  --bs-link-color: #1f4e8c;
+  --bs-link-color-rgb: 31, 78, 140;
+}
+body { background: #f4f6fa; }
+.btn-primary { --bs-btn-bg: #1f4e8c; --bs-btn-border-color: #1f4e8c;
+  --bs-btn-hover-bg: #183e70; --bs-btn-hover-border-color: #183e70;
+  --bs-btn-active-bg: #142f56; --bs-btn-disabled-bg: #1f4e8c; --bs-btn-disabled-border-color: #1f4e8c; }
+.btn-outline-primary { --bs-btn-color: #1f4e8c; --bs-btn-border-color: #1f4e8c;
+  --bs-btn-hover-bg: #1f4e8c; --bs-btn-hover-border-color: #1f4e8c; --bs-btn-active-bg: #183e70; }
+.navbar-usqms { background: linear-gradient(90deg, #163a6b, #1f4e8c); }
+
+.login-icon { width: 64px; height: 64px; border-radius: 16px; background: #1f4e8c; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+
+.ticket-number { font-size: clamp(3.5rem, 12vw, 5.5rem); font-weight: 700; line-height: 1.1;
+  color: #1f4e8c; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.stat-box { background: #f1f4f9; border-radius: .5rem; padding: .6rem .5rem; }
+
+.status-waiting { background: #fff3cd; color: #7a5b00; }
+.status-serving { background: #d1e7dd; color: #0f5132; }
+.status-completed { background: #cfe2ff; color: #052c65; }
+.status-cancelled, .status-skipped { background: #e9ecef; color: #495057; }
+
+.your-turn { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(25,135,84,.35); } 50% { box-shadow: 0 0 0 10px rgba(25,135,84,0); } }
+@media (prefers-reduced-motion: reduce) { .your-turn { animation: none; } }
+
+.service-card { transition: transform .12s ease, box-shadow .12s ease; }
+.service-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important; }
+
+.empty-state { text-align: center; padding: 3rem 1rem; color: #6c757d; }
+.empty-state > i { font-size: 2.5rem; display: block; margin-bottom: .75rem; }

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Administration</h1>
+<div class="row g-3 mb-4">
+  {% for label, value, icon in [
+      ('Open services', stats.open_services ~ ' / ' ~ stats.services, 'building'),
+      ('Staff accounts', stats.staff, 'person-badge'),
+      ('Students', stats.students, 'mortarboard'),
+      ('Tickets today', stats.tickets_today, 'ticket-perforated'),
+      ('Waiting now', stats.waiting_now, 'hourglass-split')] %}
+  <div class="col-6 col-md-4 col-xl">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-secondary small"><i class="bi bi-{{ icon }}"></i> {{ label }}</div>
+      <div class="fs-3 fw-semibold">{{ value }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5"><i class="bi bi-building"></i> Services</h2>
+      <p class="text-secondary">Create services, edit their details, and open or close registration.</p>
+      <a class="btn btn-primary" href="{{ url_for('admin.services') }}">Manage services</a>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5"><i class="bi bi-person-badge"></i> Staff and assignments</h2>
+      <p class="text-secondary">Create staff accounts, deactivate them, and choose which services each person operates.</p>
+      <a class="btn btn-primary" href="{{ url_for('admin.staff') }}">Manage staff</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

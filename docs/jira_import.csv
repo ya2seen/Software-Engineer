@@ -1,0 +1,20 @@
+Issue key,Issue Type,Summary,Sprint,Epic Link,Status
+USQMS-1,Epic,M1 Authentication,Sprint 1,,Done
+USQMS-2,Story,As a user I can log in and am sent to my role's home page,Sprint 1,M1 Authentication,Done
+USQMS-3,Story,As a user I can log out,Sprint 1,M1 Authentication,Done
+USQMS-4,Task,Role decorators and CSRF protection,Sprint 1,M1 Authentication,Done
+USQMS-5,Epic,M2 Student queue,Sprint 1,,Done
+USQMS-6,Story,As a student I can see open services and join a queue,Sprint 1,M2 Student queue,Done
+USQMS-7,Story,As a student I can see my position and the number being served,Sprint 1,M2 Student queue,Done
+USQMS-8,Story,As a student I can cancel my waiting ticket,Sprint 1,M2 Student queue,Done
+USQMS-9,Epic,M3 Staff queue operations,Sprint 2,,Done
+USQMS-10,Story,As staff I can call the next ticket,Sprint 2,M3 Staff queue operations,Done
+USQMS-11,Story,As staff I can complete or skip the serving ticket,Sprint 2,M3 Staff queue operations,Done
+USQMS-12,Epic,M4 Service management,Sprint 2,,Done
+USQMS-13,Story,"As an admin I can create, edit, open and close services",Sprint 2,M4 Service management,Done
+USQMS-14,Epic,M5 Staff & assignment management,Sprint 2,,Done
+USQMS-15,Story,"As an admin I can create, edit and deactivate staff and assign services",Sprint 2,M5 Staff & assignment management,Done
+USQMS-16,Task,Automated tests (pytest) for all modules,Sprint 3,,Done
+USQMS-17,Task,Responsive UI review and live refresh,Sprint 3,,Done
+USQMS-18,Task,"Update SRS: diagrams, test cases, architecture",Sprint 3,,Done
+USQMS-19,Task,Record manual test video and prepare poster,Sprint 3,,Done

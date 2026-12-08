@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <div class="display-4 fw-semibold text-secondary">{{ code }}</div>
+  <h1 class="h4">{{ title }}</h1>
+  <p class="text-secondary">{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('auth.index') }}">Go to my home page</a>
+</div>
+{% endblock %}

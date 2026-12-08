@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set editing = member is not none %}
+{% block title %}{{ 'Edit staff account' if editing else 'New staff account' }}{% endblock %}
+{% block content %}
+{% if form %}{% set chosen = form.getlist('services') %}
+{% elif editing %}{% set chosen = member.services|map(attribute='service_id')|map('string')|list %}
+{% else %}{% set chosen = [] %}{% endif %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <a class="small text-decoration-none" href="{{ url_for('admin.staff') }}"><i class="bi bi-arrow-left"></i> Staff</a>
+    <h1 class="h3 mb-3">{{ 'Edit staff account' if editing else 'New staff account' }}</h1>
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <form method="post">
+        {{ csrf_field() }}
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="name">Full name</label>
+            <input class="form-control" id="name" name="name" required value="{{ form.get('name', member.name if editing else '') }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="email">E-mail</label>
+            <input class="form-control" type="email" id="email" name="email" required value="{{ form.get('email', member.email if editing else '') }}">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password" minlength="8"
+                 autocomplete="new-password" {{ '' if editing else 'required' }}>
+          <div class="form-text">{{ 'Leave empty to keep the current password.' if editing else 'At least 8 characters.' }}</div>
+        </div>
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6">Assigned services</legend>
+          <div class="row">
+          {% for s in all_services %}
+            <div class="col-sm-6">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="services" value="{{ s.service_id }}"
+                       id="svc{{ s.service_id }}" {{ 'checked' if s.service_id|string in chosen }}>
+                <label class="form-check-label" for="svc{{ s.service_id }}">{{ s.service_name }}</label>
+              </div>
+            </div>
+          {% endfor %}
+          </div>
+        </fieldset>
+        {% if editing %}
+        {% set active_checked = (form.get('is_active') == 'on') if form else member.is_active %}
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" {{ 'checked' if active_checked }}>
+          <label class="form-check-label" for="is_active">Account is active</label>
+        </div>
+        {% endif %}
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if editing else 'Create account' }}</button>
+        <a class="btn btn-link" href="{{ url_for('admin.staff') }}">Cancel</a>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

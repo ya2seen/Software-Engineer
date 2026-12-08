@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set editing = service is not none %}
+{% block title %}{{ 'Edit service' if editing else 'New service' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <a class="small text-decoration-none" href="{{ url_for('admin.services') }}"><i class="bi bi-arrow-left"></i> Services</a>
+    <h1 class="h3 mb-3">{{ 'Edit service' if editing else 'New service' }}</h1>
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <form method="post">
+        {{ csrf_field() }}
+        <div class="mb-3">
+          <label class="form-label" for="name">Service name</label>
+          <input class="form-control" id="name" name="name" maxlength="100" required
+                 value="{{ form.get('name', service.service_name if editing else '') }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="3" maxlength="255">{{ form.get('description', service.description if editing else '') }}</textarea>
+        </div>
+        {% set open_checked = (form.get('is_open') == 'on') if form else (service.is_open if editing else true) %}
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" role="switch" id="is_open" name="is_open" {{ 'checked' if open_checked }}>
+          <label class="form-check-label" for="is_open">Open for new tickets</label>
+        </div>
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if editing else 'Create service' }}</button>
+        <a class="btn btn-link" href="{{ url_for('admin.services') }}">Cancel</a>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

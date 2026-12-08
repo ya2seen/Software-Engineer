@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Available services</h1>
+    <p class="text-secondary mb-0">Choose a service to take a queue ticket. You can hold one ticket at a time.</p>
+  </div>
+</div>
+
+{% if active %}
+<div class="alert alert-primary d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <span><i class="bi bi-ticket-fill"></i> You already hold ticket <strong>{{ active.display_number }}</strong>
+    for <strong>{{ active.service.service_name }}</strong> ({{ active.status }}).</span>
+  <a class="btn btn-sm btn-primary" href="{{ url_for('student.ticket') }}">View my ticket</a>
+</div>
+{% endif %}
+
+{% if services %}
+<div class="row g-3">
+  {% for service, waiting in services %}
+  <div class="col-12 col-sm-6 col-lg-4">
+    <div class="card h-100 shadow-sm service-card">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h2 class="h5 card-title mb-0">{{ service.service_name }}</h2>
+          <span class="badge text-bg-success">Open</span>
+        </div>
+        <p class="card-text text-secondary small flex-grow-1">{{ service.description }}</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="text-secondary"><i class="bi bi-people"></i> <strong>{{ waiting }}</strong> waiting</span>
+          <form method="post" action="{{ url_for('student.join', service_id=service.service_id) }}">
+            {{ csrf_field() }}
+            <button class="btn btn-primary" type="submit" {{ 'disabled' if active }}>
+              <i class="bi bi-plus-circle"></i> Join queue
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-door-closed"></i>
+  <p class="mb-0">No service is open for registration right now. Please check again later.</p>
+</div>
+{% endif %}
+{% endblock %}

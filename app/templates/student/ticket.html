@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My ticket{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My ticket</h1>
+
+{% if ticket %}
+<div class="row justify-content-center"
+     data-poll-url="{{ url_for('student.ticket_status') }}" data-version="{{ info.version }}"
+     data-poll-seconds="{{ refresh_seconds }}">
+  <div class="col-md-9 col-lg-7">
+    {% if info.your_turn %}
+    <div class="alert alert-success text-center fs-5 your-turn" role="alert">
+      <i class="bi bi-bell-fill"></i> <strong>It is your turn!</strong> Please go to the {{ info.service }} counter.
+    </div>
+    {% endif %}
+    <div class="card shadow-sm ticket-card">
+      <div class="card-header text-center">
+        <span class="text-secondary">{{ info.service }}</span>
+      </div>
+      <div class="card-body text-center">
+        <div class="text-secondary small text-uppercase">Your number</div>
+        <div class="ticket-number">{{ info.number }}</div>
+        <span class="badge fs-6 status-{{ info.status|lower }}">{{ info.status }}</span>
+        <div class="row mt-4 g-2">
+          <div class="col-6">
+            <div class="stat-box">
+              <div class="small text-secondary">Now serving</div>
+              <div class="fs-3 fw-semibold">{{ info.serving_number or '—' }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-box">
+              <div class="small text-secondary">Tickets ahead of you</div>
+              <div class="fs-3 fw-semibold">{{ info.ahead }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="small text-secondary"><i class="bi bi-arrow-repeat"></i>
+          Updates automatically every {{ refresh_seconds }} s · {{ ticket.queue_date.strftime('%d %b %Y') }}</span>
+        {% if ticket.status == 'Waiting' %}
+        <form method="post" action="{{ url_for('student.cancel', ticket_id=ticket.ticket_id) }}"
+              onsubmit="return confirm('Cancel ticket {{ info.number }}? You will lose your place in the queue.');">
+          {{ csrf_field() }}
+          <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-x-circle"></i> Cancel ticket</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-ticket"></i>
+  {% if last %}
+    <p>Your last ticket today, <strong>{{ last.display_number }}</strong> for {{ last.service.service_name }},
+       is <strong>{{ last.status }}</strong>.</p>
+  {% else %}
+    <p>You have no active ticket.</p>
+  {% endif %}
+  <a class="btn btn-primary" href="{{ url_for('student.services') }}"><i class="bi bi-grid"></i> Browse services</a>
+</div>
+{% endif %}
+{% endblock %}
