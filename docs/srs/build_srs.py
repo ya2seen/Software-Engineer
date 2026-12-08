@@ -23,7 +23,7 @@ from test_cases import CASES
 from xml.sax.saxutils import escape as esc
 h2nk = ParagraphStyle('h2nk', parent=h2, keepWithNext=0)
 
-GITHUB_URL = ""   # e.g. "https://github.com/your-name/usqms"
+GITHUB_URL = "https://github.com/ya2seen/Software-Engineer"   # e.g. "https://github.com/your-name/usqms"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.dirname(HERE)
