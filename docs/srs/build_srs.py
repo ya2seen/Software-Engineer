@@ -648,8 +648,8 @@ story += [P("17. Project Management (Jira and GitHub)", h1),
           P("Work was planned in Jira as one epic per module, with user stories and tasks spread over three "
             "sprints. The issue keys below match the Jira project."),
           table([["Key", "Type", "Summary", "Sprint"]] + [list(r) for r in JIRA], [62, 46, 330, 66], extra=[("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2)])]
-for fname, capt in (("jira_board.png", "Figure 17.1 – Jira board"),
-                    ("jira_backlog.png", "Figure 17.2 – Jira backlog and sprints")):
+for fname, capt in (("jira_board.png", "Figure 17.1 – Jira board, Sprint 3 (Sprints 1 and 2 completed)"),
+                    ("jira_backlog.png", "Figure 17.2 – Jira issue list: epics with their stories and tasks")):
     path = os.path.join(DOCS, fname)
     if os.path.exists(path):
         from PIL import Image as PILImage
@@ -670,7 +670,7 @@ story += [P("18. Testing", h1),
             "database, so the tests are repeatable. The test cases marked <b>V</b> are also executed manually "
             "through the browser in the recorded test video (docs/TEST_VIDEO_SCRIPT.md). The ID column also gives "
             "the module (M1 Authentication, M2 Student, M3 Staff, M4 Services, M5 Staff administration)."),
-          P("18.2 Test Cases", h2nk)]
+          CondPageBreak(120), P("18.2 Test Cases", h2nk)]
 rows = [["ID", "Req.", "Test case and steps", "Expected result", "Result"]]
 for (tid, mod, req, title, steps, exp, fn, vid) in CASES:
     rows.append([P(f"<b>{tid}</b><br/>{mod.split()[0]}" + (" V" if vid else ""), tiny), P(req, tiny),
