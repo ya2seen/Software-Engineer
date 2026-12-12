@@ -17,6 +17,7 @@ from reportlab.platypus import (CondPageBreak, Image, KeepTogether, PageBreak, P
 from reportlab.platypus.tableofcontents import TableOfContents
 
 import diagrams2 as dg
+import diagrams3 as dg3
 from kit import (B, BLUE, GRID, HEAD, NAVY, P, W, Doc, act_cancel, act_join2, act_staff2, body, cap,
                  colors, fit, h1, h2, note, small, smallb, table, usecase)
 from test_cases import CASES
@@ -311,17 +312,19 @@ story += [P("6. Use-Case Diagram and Descriptions", h1),
             "use cases require a logged-in user of the right role."),
           figure(usecase(), "Figure 6.1 – USQMS use-case diagram", maxh=330),
           P("6.1 Use-Case Summary", h2),
-          table([["ID", "Use case", "Actor", "Module", "Requirements"],
-                 ["UC-01", "Log in / log out", "Student, Staff, Admin", "M1 Authentication", "FR-01 – FR-05"],
-                 ["UC-02", "Join queue", "Student", "M2 Student queue", "FR-06 – FR-11, FR-29"],
-                 ["UC-03", "View ticket status", "Student", "M2 Student queue", "FR-12 – FR-14"],
-                 ["UC-04", "Cancel waiting ticket", "Student", "M2 Student queue", "FR-15, FR-16"],
-                 ["UC-05", "Call next ticket", "Staff", "M3 Staff queue", "FR-17 – FR-20, FR-23"],
-                 ["UC-06", "Complete ticket", "Staff", "M3 Staff queue", "FR-21"],
-                 ["UC-07", "Skip ticket", "Staff", "M3 Staff queue", "FR-22"],
-                 ["UC-08", "Manage services", "Admin", "M4 Service management", "FR-24, FR-25, FR-28"],
-                 ["UC-09", "Manage staff and assignments", "Admin", "M5 Staff management", "FR-26 – FR-28"]],
-                [40, 130, 100, 120, 114])]
+          table([["ID", "Use case", "Actor", "Requirements", "Activity", "Sequence"],
+                 ["UC-01", "Log in / log out", "Student, Staff, Admin", "FR-01 – FR-05", "Fig. 7.4", "SSD-1, SD-1"],
+                 ["UC-02", "Join queue", "Student", "FR-06 – FR-11, FR-29", "Fig. 7.1", "SSD-2, SD-2"],
+                 ["UC-03", "View ticket status", "Student", "FR-12 – FR-14", "Fig. 7.3", "SSD-2, SD-4"],
+                 ["UC-04", "Cancel waiting ticket", "Student", "FR-15, FR-16", "Fig. 7.3", "SSD-2, SD-4"],
+                 ["UC-05", "Call next ticket", "Staff", "FR-17 – FR-20, FR-23", "Fig. 7.2", "SSD-3, SD-3"],
+                 ["UC-06", "Complete ticket", "Staff", "FR-21", "Fig. 7.2", "SSD-3, SD-5"],
+                 ["UC-07", "Skip ticket", "Staff", "FR-22", "Fig. 7.2", "SSD-3, SD-5"],
+                 ["UC-08", "Manage services", "Admin", "FR-24, FR-25, FR-28", "Fig. 7.5", "SSD-4, SD-6"],
+                 ["UC-09", "Manage staff and assignments", "Admin", "FR-26 – FR-28", "Fig. 7.6", "SSD-4, SD-7"]],
+                [40, 128, 98, 104, 54, 80]),
+          P("Every use case has an activity diagram (Section 7) and a sequence diagram (Section 10). Closely "
+            "related use cases that form one workflow share a diagram, as shown in the last two columns.", note)]
 
 
 def ucd(uid, name, actor, pre, post, main, alts, frs):
@@ -433,6 +436,18 @@ story += [P("7. Activity Diagrams", h1),
           P("The ticket page refreshes every 5 seconds. The student may cancel only while the ticket is Waiting; "
             "the check is repeated on the server."),
           figure(fit(act_cancel(), 420), "Figure 7.3 – Student monitors and cancels a ticket (UC-03, UC-04)"),
+          KeepTogether([P("7.4 User Logs In and Out", h2),
+          P("A wrong e-mail or password, or a deactivated account, sends the user back to the form with one generic "
+            "message. A session ends when the user logs out or after 30 minutes without activity."),
+          figure(fit(dg3.act_login(), 430), "Figure 7.4 – User logs in and out (UC-01)")]),
+          KeepTogether([P("7.5 Administrator Manages Services", h2),
+          P("The administrator either creates or edits a service, which is validated first, or opens and closes "
+            "it. Closing a service stops new tickets but keeps the waiting ones."),
+          figure(fit(dg3.act_services(), 400), "Figure 7.5 – Administrator manages services (UC-08)")]),
+          KeepTogether([P("7.6 Administrator Manages Staff and Assignments", h2),
+          P("The account is validated before it is saved. When an account is edited, an empty password keeps the "
+            "current one. Deactivating an account logs that user out on their next request."),
+          figure(fit(dg3.act_staff_admin(), 470), "Figure 7.6 – Administrator manages staff and assignments (UC-09)")]),
           PageBreak()]
 
 # =========================================================================== 8 Database
@@ -523,6 +538,10 @@ story += [KeepTogether([P("10.1 System Sequence Diagrams", h2),
           figure(dg.sd_login(), "SD-1 – Log in (UC-01)", maxh=185)]),
           figure(dg.sd_join(), "SD-2 – Join queue (UC-02)", maxh=390),
           figure(dg.sd_call_next(), "SD-3 – Call next ticket (UC-05)", maxh=390),
+          figure(dg3.sd_ticket_cancel(), "SD-4 – View ticket status and cancel a ticket (UC-03, UC-04)", maxh=520),
+          figure(dg3.sd_finish(), "SD-5 – Complete or skip the Serving ticket (UC-06, UC-07)", maxh=390),
+          figure(dg3.sd_services(), "SD-6 – Manage services (UC-08)", maxh=420),
+          figure(dg3.sd_staff_admin(), "SD-7 – Manage staff and assignments (UC-09)", maxh=480),
           PageBreak()]
 
 # =========================================================================== 11 Architecture
@@ -686,19 +705,18 @@ rows[0] = [P(c, tinyb) for c in rows[0]]
 tc = Table(rows, colWidths=[40, 52, 220, 156, 36], repeatRows=1)
 tc.setStyle(TableStyle(st))
 story += [tc, Spacer(1, 6),
-          P("18.3 Requirement Coverage", h2),
+          KeepTogether([P("18.3 Requirement Coverage", h2),
           P("All 29 functional requirements and the testable nonfunctional requirements (NFR-02 – NFR-06, "
             "NFR-11, NFR-12) are covered by at least one test case; the Tests column in Section 4 gives the "
-            "mapping.")]
-
-# =========================================================================== 19 Conclusion
-story += [P("19. Conclusion", h1),
+            "mapping."),
+          Spacer(1, 6), P("19. Conclusion", h1),
           P("USQMS 2.0 implements every requirement in this document as a Flask web application with five working, "
             "tested modules, built on a layered MVC architecture with a service layer and four design patterns. The "
             "queue rules are enforced both in the service layer and by database constraints, so they hold under "
             "simultaneous requests; all 42 automated tests pass. Future work: SMS or e-mail alerts, several counters "
-            "per service, and waiting-time statistics.")]
+            "per service, and waiting-time statistics.")])]
 
+# =========================================================================== 19 Conclusion
 doc = Doc(OUT, title="USQMS Software Requirements Specification - Phase 2", author="Yassin Amr Kotb")
 doc.multiBuild(story)
 print("wrote", OUT)
