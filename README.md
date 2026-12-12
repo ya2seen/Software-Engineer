@@ -8,6 +8,17 @@ A web application for university service counters such as Student Affairs and th
 
 Stack: Python 3.12, Flask 3.1, SQLAlchemy 2.0 with SQLite, Jinja2, and Bootstrap 5.3. Tests use pytest (42 tests).
 
+## Team
+
+| Name | Student ID |
+|------|------------|
+| Sameh Hassan Rafet | 692400159 |
+| Yassin Amr Kotb | 692400629 |
+| Yousef Mohamed Sayed | 692400265 |
+| Youssef Mohsen Khairy | 622500010 |
+| Khaled Tokal Ali | 622500011 |
+| Yassin Zakaria Farouk | 692400164 |
+
 ## Run it
 
 Run these in PowerShell, inside this folder:

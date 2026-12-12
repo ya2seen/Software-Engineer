@@ -107,10 +107,12 @@ story.append(table([["Project information", "Details"],
                     ["Repository", GITHUB_URL or "GitHub link: see Section 17"]], [150, 354], zebra=False))
 story += [Spacer(1, 22), P("Prepared by", ParagraphStyle("pb", parent=h2))]
 story.append(table([["Student name", "Student ID"],
-                    ["Yassin Amr Kotb", "692400629"]], [324, 180]))
-story += [Spacer(1, 10), P("Team members (Phase 1): Yassin Zakaria Farouk (692400164), Mohamed Hossam Samir "
-                           "(692400202), Seif El-Deen Shrief (692400001), Yousef Mohamed Sayed (692400265), "
-                           "Yassin Amr Kotb (692400629).", note)]
+                    ["Sameh Hassan Rafet", "692400159"],
+                    ["Yassin Amr Kotb", "692400629"],
+                    ["Yousef Mohamed Sayed", "692400265"],
+                    ["Youssef Mohsen Khairy", "622500010"],
+                    ["Khaled Tokal Ali", "622500011"],
+                    ["Yassin Zakaria Farouk", "692400164"]], [324, 180]))
 story.append(PageBreak())
 
 # =========================================================================== TOC
@@ -717,6 +719,6 @@ story += [tc, Spacer(1, 6),
             "per service, and waiting-time statistics.")])]
 
 # =========================================================================== 19 Conclusion
-doc = Doc(OUT, title="USQMS Software Requirements Specification - Phase 2", author="Yassin Amr Kotb")
+doc = Doc(OUT, title="USQMS Software Requirements Specification - Phase 2", author="USQMS team")
 doc.multiBuild(story)
 print("wrote", OUT)

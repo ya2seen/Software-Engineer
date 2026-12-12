@@ -70,19 +70,25 @@ def drawing(d, x, y_top, w):
 
 
 # ------------------------------------------------------------------ header
-c.setFillColor(NAVY); c.rect(0, PH - 128, PW, 128, fill=1, stroke=0)
-c.setFillColor(ACCENT); c.rect(0, PH - 134, PW, 6, fill=1, stroke=0)
+c.setFillColor(NAVY); c.rect(0, PH - 152, PW, 152, fill=1, stroke=0)
+c.setFillColor(ACCENT); c.rect(0, PH - 158, PW, 6, fill=1, stroke=0)
 c.setFillColor(colors.white)
-c.setFont("Cal-B", 40); c.drawCentredString(PW / 2, PH - 52, "University Student Queue Management System")
-c.setFont("Cal", 19); c.drawCentredString(PW / 2, PH - 80,
+c.setFont("Cal-B", 40); c.drawCentredString(PW / 2, PH - 48, "University Student Queue Management System")
+c.setFont("Cal", 19); c.drawCentredString(PW / 2, PH - 75,
                                           "No more standing in line: take a virtual ticket and get told when it is your turn")
-c.setFont("Cal", 14); c.drawCentredString(PW / 2, PH - 108,
-                                          "Yassin Amr Kotb  •  692400629  •  Software Engineering  •  "
-                                          "The Egyptian Chinese University")
+TEAM = [("Sameh Hassan Rafet", "692400159"), ("Yassin Amr Kotb", "692400629"),
+        ("Yousef Mohamed Sayed", "692400265"), ("Youssef Mohsen Khairy", "622500010"),
+        ("Khaled Tokal Ali", "622500011"), ("Yassin Zakaria Farouk", "692400164")]
+names = ["%s (%s)" % t for t in TEAM]
+c.setFont("Cal-B", 13)
+c.drawCentredString(PW / 2, PH - 100, "   \u2022   ".join(names[:3]))
+c.drawCentredString(PW / 2, PH - 118, "   \u2022   ".join(names[3:]))
+c.setFillColor(colors.HexColor("#C9D6EA")); c.setFont("Cal", 12)
+c.drawCentredString(PW / 2, PH - 140, "Software Engineering  \u2022  The Egyptian Chinese University")
 
 col_w = (PW - 3 * M) / 2
 L, R = M, 2 * M + col_w
-top = PH - 152
+top = PH - 176
 
 # ------------------------------------------------------------------ problem / solution
 h1 = 152
@@ -99,7 +105,7 @@ bullets(["Students join a service queue online and get a daily ticket number (00
 
 # ------------------------------------------------------------------ architecture + features
 top2 = top - h1 - 20
-h2 = 358
+h2 = 346
 y = panel(L, top2, col_w, h2, "Architecture: MVC + Service Layer")
 d = dg.architecture()
 s = min((col_w - 28) / d.width, (h2 - 80) / d.height)
@@ -130,7 +136,7 @@ para("<b>Design patterns:</b> Factory Method (create_app), Decorator (role_requi
 
 # ------------------------------------------------------------------ screenshots
 top3 = top2 - h2 - 20
-h3 = 228
+h3 = 214
 inner = PW - 2 * M
 y = panel(M, top3, inner, h3, "The Application")
 gap = 14
