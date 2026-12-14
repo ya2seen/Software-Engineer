@@ -1,35 +1,58 @@
-"""Build the A3 project poster:  cd docs/srs ; ..\\..\\.venv\\Scripts\\python build_poster.py"""
+"""Build the A3 project poster:  cd docs/srs ; ..\\..\\.venv\\Scripts\\python build_poster.py
+
+Optional files (used automatically when present):
+    docs/poster_assets/logo_left.png    faculty / department logo
+    docs/poster_assets/logo_right.png   university logo
+Set VIDEO_URL once the demo video is online: the QR code then points to it instead of GitHub.
+"""
 import os
 
 from PIL import Image as PILImage
 from reportlab.graphics import renderPDF
+from reportlab.graphics.barcode import qr
+from reportlab.graphics.shapes import Drawing
+from reportlab.lib.enums import TA_JUSTIFY
 from reportlab.lib.pagesizes import A3
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph
 
-import diagrams2 as dg
-from kit import BLUE, GRID, HEAD, NAVY, colors
+from kit import colors
+
+GITHUB_URL = "https://github.com/ya2seen/Software-Engineer"
+VIDEO_URL = ""          # e.g. a YouTube / Google Drive link to the demo video
+
+TEAM = [("Sameh Hassan Rafet", "692400159"), ("Yassin Amr Kotb", "692400629"),
+        ("Yousef Mohamed Sayed", "692400265"), ("Youssef Mohsen Khairy", "622500010"),
+        ("Khaled Tokal Ali", "622500011"), ("Yassin Zakaria Farouk", "692400164")]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.dirname(HERE)
 SHOTS = os.path.join(DOCS, "screenshots")
+ASSETS = os.path.join(DOCS, "poster_assets")
 OUT = os.path.join(DOCS, "USQMS_Poster_A3.pdf")
 
 PW, PH = A3
-M = 36                                # page margin
-LIGHT = colors.HexColor("#F3F6FB")
-ACCENT = colors.HexColor("#E8A33D")
+M = 28
+IW = PW - 2 * M
+NAVY = colors.HexColor("#123C6E")
+BLUE = colors.HexColor("#1E63B5")
+TEAL = colors.HexColor("#1BA6B8")
+EDGE = colors.HexColor("#7EA6D8")
+BOXF = colors.HexColor("#F7FAFE")
+INK = colors.HexColor("#1D2733")
 
-body = ParagraphStyle("b", fontName="Cal", fontSize=12, leading=15.2, textColor=colors.HexColor("#222222"))
-bul = ParagraphStyle("bul", parent=body, leftIndent=12, bulletIndent=0)
-capt = ParagraphStyle("c", parent=body, fontName="Cal-I", fontSize=10.5, leading=13, alignment=1,
-                      textColor=colors.HexColor("#555555"))
+body = ParagraphStyle("b", fontName="Cal", fontSize=10.6, leading=13.6, textColor=INK, alignment=TA_JUSTIFY)
+item = ParagraphStyle("i", fontName="Cal-B", fontSize=10.6, leading=13.2, textColor=INK)
+small = ParagraphStyle("s", fontName="Cal", fontSize=9.6, leading=12, textColor=INK)
+cap = ParagraphStyle("c", fontName="Cal-I", fontSize=9, leading=11, textColor=colors.HexColor("#3C4B5C"), alignment=1)
 
 c = canvas.Canvas(OUT, pagesize=A3)
 c.setTitle("USQMS – Project Poster")
 
 
+# ------------------------------------------------------------------ helpers
 def para(text, x, y_top, w, style=body):
     p = Paragraph(text, style)
     _, h = p.wrap(w, 2000)
@@ -37,144 +60,299 @@ def para(text, x, y_top, w, style=body):
     return y_top - h
 
 
-def bullets(items, x, y, w, gap=3):
+def section(x, y_top, w, h, num, title, boxed=True):
+    """Rounded box with a numbered pill title sitting on its top edge. Returns the y where content starts."""
+    if boxed:
+        c.setFillColor(BOXF); c.setStrokeColor(EDGE); c.setLineWidth(1.3)
+        c.roundRect(x, y_top - h, w, h, 14, fill=1, stroke=1)
+    t = title.upper()
+    tw = stringWidth(t, "Cal-B", 12)
+    pw = tw + 40
+    px = x + (w - pw) / 2
+    c.setFillColor(BLUE); c.setStrokeColor(colors.white); c.setLineWidth(1.2)
+    c.roundRect(px, y_top - 11, pw, 22, 4, fill=1, stroke=1)
+    c.setFillColor(NAVY); c.circle(px + 2, y_top, 13, fill=1, stroke=1)
+    c.setFillColor(colors.white)
+    c.setFont("Cal-B", 13); c.drawCentredString(px + 2, y_top - 4.5, str(num))
+    c.setFont("Cal-B", 12); c.drawString(px + 22, y_top - 4.2, t)
+    return y_top - 24
+
+
+def tick(x, y, size, color, width=1.8):
+    """Draw a check mark whose box starts at (x, y) bottom-left."""
+    c.saveState(); c.setStrokeColor(color); c.setLineWidth(width); c.setLineCap(1); c.setLineJoin(1)
+    p = c.beginPath(); p.moveTo(x, y + size * 0.5); p.lineTo(x + size * 0.38, y + size * 0.12)
+    p.lineTo(x + size, y + size * 0.9); c.drawPath(p, stroke=1, fill=0); c.restoreState()
+
+
+def marks(items, x, y, w, kind, gap=6, style=item):
+    """List with a drawn marker: box (problem), check (solution), ring (features)."""
     for it in items:
-        y = para(it, x, y, w, ParagraphStyle("bb", parent=bul, bulletText="•")) - gap
+        p = Paragraph(it, style)
+        _, h = p.wrap(w - 22, 500)
+        cy = y - 7
+        c.setStrokeColor(NAVY); c.setLineWidth(1.1); c.setFillColor(colors.white)
+        if kind == "box":
+            c.rect(x + 1, cy - 4.5, 9, 9, fill=1, stroke=1)
+        elif kind == "ring":
+            c.circle(x + 5.5, cy, 3.6, fill=1, stroke=1)
+        else:
+            tick(x, cy - 4.5, 10, TEAL)
+        p.drawOn(c, x + 20, y - h)
+        y -= h + gap
     return y
 
 
-def panel(x, y_top, w, h, title):
-    c.setFillColor(LIGHT); c.setStrokeColor(GRID); c.setLineWidth(0.8)
-    c.roundRect(x, y_top - h, w, h, 8, fill=1, stroke=1)
-    c.setFillColor(BLUE); c.roundRect(x, y_top - 30, w, 30, 8, fill=1, stroke=0)
-    c.rect(x, y_top - 30, w, 12, fill=1, stroke=0)
-    c.setFillColor(colors.white); c.setFont("Cal-B", 16); c.drawString(x + 14, y_top - 21, title)
-    return y_top - 44
-
-
-def image(name, x, y_top, w, border=True):
-    path = os.path.join(SHOTS, name + ".png")
+def image(path, x, y_top, w, h=None, radius=6, border=EDGE):
     iw, ih = PILImage.open(path).size
-    h = w * ih / iw
+    if h is None:
+        h = w * ih / iw
+    c.saveState()
+    pth = c.beginPath(); pth.roundRect(x, y_top - h, w, h, radius)
+    c.clipPath(pth, stroke=0, fill=0)
     c.drawImage(path, x, y_top - h, w, h)
-    if border:
-        c.setStrokeColor(GRID); c.setLineWidth(0.8); c.rect(x, y_top - h, w, h)
+    c.restoreState()
+    c.setStrokeColor(border); c.setLineWidth(1); c.roundRect(x, y_top - h, w, h, radius)
     return y_top - h
 
 
-def drawing(d, x, y_top, w):
-    s = w / d.width
-    c.saveState(); c.translate(x, y_top - d.height * s); c.scale(s, s)
-    renderPDF.draw(d, c, 0, 0); c.restoreState()
-    return y_top - d.height * s
+def phone(name, x, y_top, h):
+    """Mobile screenshot inside a simple phone frame."""
+    path = os.path.join(SHOTS, name + ".png")
+    iw, ih = PILImage.open(path).size
+    sw = (h - 16) * iw / ih
+    fw = sw + 10
+    c.setFillColor(colors.HexColor("#14202E")); c.roundRect(x, y_top - h, fw, h, 12, fill=1, stroke=0)
+    image(path, x + 5, y_top - 8, sw, h - 16, radius=4, border=colors.HexColor("#14202E"))
+    c.setFillColor(colors.HexColor("#3A4757")); c.roundRect(x + fw / 2 - 10, y_top - 5.5, 20, 2.5, 1.2, fill=1, stroke=0)
+    return fw
 
+
+def browser(name, x, y_top, w):
+    """Desktop screenshot inside a browser-window frame."""
+    path = os.path.join(SHOTS, name + ".png")
+    iw, ih = PILImage.open(path).size
+    h = w * ih / iw
+    c.setFillColor(colors.HexColor("#DDE6F2")); c.setStrokeColor(EDGE); c.setLineWidth(1)
+    c.roundRect(x, y_top - h - 12, w, h + 12, 6, fill=1, stroke=1)
+    for i, col in enumerate(("#E5534B", "#E3B341", "#57AB5A")):
+        c.setFillColor(colors.HexColor(col)); c.circle(x + 8 + i * 7, y_top - 6, 2.2, fill=1, stroke=0)
+    c.drawImage(path, x + 1, y_top - 12 - h + 1, w - 2, h - 1)
+    return y_top - h - 12
+
+
+def logo(x, y, fname, mono, caption):
+    path = os.path.join(ASSETS, fname)
+    r = 36
+    if os.path.exists(path):
+        c.drawImage(path, x - r, y - r, 2 * r, 2 * r, mask="auto", preserveAspectRatio=True)
+    else:                                        # placeholder until the real logo file is added
+        c.setFillColor(colors.white); c.setStrokeColor(BLUE); c.setLineWidth(2)
+        c.circle(x, y, r, fill=1, stroke=1)
+        c.setStrokeColor(TEAL); c.setLineWidth(1); c.circle(x, y, r - 5, fill=0, stroke=1)
+        c.setFillColor(NAVY); c.setFont("Cal-B", 20); c.drawCentredString(x, y - 7, mono)
+    c.setFillColor(NAVY); c.setFont("Cal-B", 10)
+    for i, line in enumerate(caption):
+        c.drawCentredString(x, y - r - 13 - i * 12, line)
+
+
+def ticket_icon(x, y, w=74, h=46):
+    """Project mark: a queue ticket with its number."""
+    c.setFillColor(TEAL); c.roundRect(x, y, w, h, 7, fill=1, stroke=0)
+    c.setFillColor(colors.HexColor("#E9F1FA"))
+    c.circle(x, y + h / 2, 7, fill=1, stroke=0); c.circle(x + w, y + h / 2, 7, fill=1, stroke=0)
+    c.setStrokeColor(colors.white); c.setDash(2, 2); c.setLineWidth(1)
+    c.line(x + 20, y + 6, x + 20, y + h - 6); c.setDash()
+    c.setFillColor(colors.white); c.setFont("Cal-B", 18); c.drawCentredString(x + 47, y + h / 2 - 6, "001")
+
+
+def arch(x, y_top, w, h):
+    """Simplified 3-layer architecture for the poster."""
+    bands = [("PRESENTATION LAYER", ["Browser (desktop / mobile)", "Jinja2 + Bootstrap pages", "live.js (5 s refresh)"]),
+             ("APPLICATION LAYER  \u2013  Flask (MVC + service layer)",
+              ["Controllers (4 blueprints)", "Services: queue, admin, auth", "Models: User, Service, Ticket"]),
+             ("DATA LAYER", ["SQLite database", "Unique constraints + indexes", "Conditional UPDATEs"])]
+    bh = (h - 2 * 14) / 3
+    for k, (name, comps) in enumerate(bands):
+        by = y_top - k * (bh + 14)
+        c.setFillColor(colors.HexColor("#EAF2FC")); c.setStrokeColor(EDGE); c.setLineWidth(0.9)
+        c.roundRect(x, by - bh, w, bh, 7, fill=1, stroke=1)
+        c.setFillColor(NAVY); c.setFont("Cal-B", 9.5); c.drawString(x + 8, by - 12, name)
+        cw = (w - 16 - 2 * 8) / 3
+        for m, comp in enumerate(comps):
+            cx = x + 8 + m * (cw + 8)
+            c.setFillColor(colors.white); c.setStrokeColor(BLUE); c.setLineWidth(0.8)
+            c.roundRect(cx, by - bh + 7, cw, bh - 25, 5, fill=1, stroke=1)
+            p = Paragraph(comp, ParagraphStyle("ac", fontName="Cal-B", fontSize=8.6, leading=10, alignment=1,
+                                               textColor=INK))
+            _, ph = p.wrap(cw - 8, 100)
+            p.drawOn(c, cx + 4, by - bh + 7 + (bh - 25 - ph) / 2)
+        if k < 2:                                      # arrows between layers (request down, response up)
+            for ax, up in ((x + w * 0.42, False), (x + w * 0.58, True)):
+                y0, y1 = by - bh, by - bh - 14
+                c.setStrokeColor(NAVY); c.setLineWidth(1.2); c.line(ax, y0, ax, y1)
+                tip, base = (y0, y0 - 5) if up else (y1, y1 + 5)
+                p = c.beginPath(); p.moveTo(ax, tip); p.lineTo(ax - 3.5, base); p.lineTo(ax + 3.5, base); p.close()
+                c.setFillColor(NAVY); c.drawPath(p, stroke=0, fill=1)
+            lbl = "HTTP request / HTML + JSON" if k == 0 else "SQL through SQLAlchemy"
+            c.setFillColor(colors.HexColor("#3C4B5C")); c.setFont("Cal-I", 8.5)
+            c.drawString(x + w * 0.58 + 8, by - bh - 10, lbl)
+
+
+# ------------------------------------------------------------------ background
+c.saveState()
+p = c.beginPath(); p.rect(0, 0, PW, PH); c.clipPath(p, stroke=0, fill=0)
+c.linearGradient(0, 0, 0, PH, (colors.HexColor("#BCD3EE"), colors.HexColor("#F4F8FD")), extend=True)
+c.restoreState()
 
 # ------------------------------------------------------------------ header
-c.setFillColor(NAVY); c.rect(0, PH - 152, PW, 152, fill=1, stroke=0)
-c.setFillColor(ACCENT); c.rect(0, PH - 158, PW, 6, fill=1, stroke=0)
-c.setFillColor(colors.white)
-c.setFont("Cal-B", 40); c.drawCentredString(PW / 2, PH - 48, "University Student Queue Management System")
-c.setFont("Cal", 19); c.drawCentredString(PW / 2, PH - 75,
-                                          "No more standing in line: take a virtual ticket and get told when it is your turn")
-TEAM = [("Sameh Hassan Rafet", "692400159"), ("Yassin Amr Kotb", "692400629"),
-        ("Yousef Mohamed Sayed", "692400265"), ("Youssef Mohsen Khairy", "622500010"),
-        ("Khaled Tokal Ali", "622500011"), ("Yassin Zakaria Farouk", "692400164")]
+logo(M + 58, PH - 70, "logo_left.png", "SE", ["Software Engineering", "Course Project"])
+logo(PW - M - 58, PH - 70, "logo_right.png", "ECU", ["The Egyptian Chinese", "University"])
+tw_ = stringWidth("USQMS", "Cal-B", 58)
+tx = PW / 2 - (tw_ + 90) / 2
+ticket_icon(tx, PH - 96)
+c.setFillColor(BLUE); c.setFont("Cal-B", 58); c.drawString(tx + 90, PH - 92, "USQMS")
+c.setFillColor(NAVY); c.setFont("Cal-B", 15)
+c.drawCentredString(PW / 2, PH - 118, "University Student Queue Management System")
+
+bw, bh = 500, 46
+c.setFillColor(colors.white); c.setStrokeColor(BLUE); c.setLineWidth(1.3)
+c.roundRect(PW / 2 - bw / 2, PH - 176, bw, bh, 8, fill=1, stroke=1)
+para("A web application that replaces physical lines at university service counters with virtual tickets, "
+     "live queue positions and \u201cit is your turn\u201d notifications.",
+     PW / 2 - bw / 2 + 14, PH - 138, bw - 28,
+     ParagraphStyle("tg", parent=item, fontSize=11, leading=14, alignment=1, textColor=NAVY))
 names = ["%s (%s)" % t for t in TEAM]
-c.setFont("Cal-B", 13)
-c.drawCentredString(PW / 2, PH - 100, "   \u2022   ".join(names[:3]))
-c.drawCentredString(PW / 2, PH - 118, "   \u2022   ".join(names[3:]))
-c.setFillColor(colors.HexColor("#C9D6EA")); c.setFont("Cal", 12)
-c.drawCentredString(PW / 2, PH - 140, "Software Engineering  \u2022  The Egyptian Chinese University")
+c.setFillColor(NAVY); c.setFont("Cal", 10)
+c.drawCentredString(PW / 2, PH - 196, "   •   ".join(names[:3]))
+c.drawCentredString(PW / 2, PH - 209, "   •   ".join(names[3:]))
 
-col_w = (PW - 3 * M) / 2
-L, R = M, 2 * M + col_w
-top = PH - 176
+# ------------------------------------------------------------------ row 1: abstract / introduction
+G = 16
+y = PH - 236
+h = 96
+w2 = (IW - G) / 2
+t = section(M, y, w2, h, 1, "Abstract")
+para("USQMS is a web-based queue management system for university service offices. Students take a virtual "
+     "ticket from any device, follow their position live and are told when it is their turn. Staff call, "
+     "complete or skip tickets, and administrators manage services, staff accounts and assignments.",
+     M + 14, t - 4, w2 - 28)
+t = section(M + w2 + G, y, w2, h, 2, "Introduction")
+para("Offices such as Student Affairs and the Finance Office serve hundreds of students a day. Physical lines "
+     "are crowded and give no idea of the waiting time. USQMS moves the line online, so students can wait "
+     "anywhere while the order stays fair and every ticket outcome is recorded.",
+     M + w2 + G + 14, t - 4, w2 - 28)
 
-# ------------------------------------------------------------------ problem / solution
-h1 = 152
-y = panel(L, top, col_w, h1, "The Problem")
-bullets(["Students crowd around service counters, often for a long time.",
-         "Nobody knows their position in the line or how long the wait will be.",
-         "Leaving the line means losing your place.",
-         "Staff have no record of who was served, skipped or left."], L + 14, y, col_w - 28)
-y = panel(R, top, col_w, h1, "Our Solution")
-bullets(["Students join a service queue online and get a daily ticket number (001, 002, ...).",
-         "Their page shows the number being served and how many tickets are ahead, updated every 5 s.",
-         "Staff call, complete or skip tickets with one click.",
-         "Admins manage services, staff accounts and assignments."], R + 14, y, col_w - 28)
+# ------------------------------------------------------------------ row 2: problem / solution / phones
+y -= h + 20
+h = 140
+w3 = 262
+t = section(M, y, w3, h, 3, "Problem Statement")
+marks(["Crowding around service counters", "No idea of position or waiting time",
+       "Leaving the line means losing your place", "Order kept by hand at the counter",
+       "No record of who was served or skipped"], M + 16, t - 2, w3 - 26, "box")
+x2 = M + w3 + G
+t = section(x2, y, w3, h, 4, "Proposed Solution")
+marks(["Virtual daily tickets (001, 002, ...)", "Live position, refreshed every 5 s",
+       "“It is your turn!” notice", "One-click Call / Complete / Skip",
+       "Role-based access: Student, Staff, Admin"], x2 + 16, t - 2, w3 - 26, "check")
+x3 = x2 + w3 + G
+rest = PW - M - x3
+fw = phone("04m_student_ticket_mobile", x3 + 8, y + 4, h + 4)
+phone("07m_staff_queue_mobile", x3 + rest - fw - 8, y + 4, h + 4)
 
-# ------------------------------------------------------------------ architecture + features
-top2 = top - h1 - 20
-h2 = 346
-y = panel(L, top2, col_w, h2, "Architecture: MVC + Service Layer")
-d = dg.architecture()
-s = min((col_w - 28) / d.width, (h2 - 80) / d.height)
-dx = L + (col_w - d.width * s) / 2
-drawing(d, dx, y, d.width * s)
-para("Browser → Flask blueprints (controllers) → service layer (business rules) → "
-     "SQLAlchemy models → SQLite", L + 14, top2 - h2 + 34, col_w - 28, capt)
+# ------------------------------------------------------------------ row 3: architecture / technology stack
+y -= h + 20
+h = 188
+wa = 400
+t = section(M, y, wa, h, 5, "System Architecture")
+arch(M + 12, t - 2, wa - 24, h - 34)
 
-y = panel(R, top2, col_w, h2, "Features and Technology")
-y = bullets(["<b>M1 Authentication</b>: role-based login (student, staff, admin), 30-minute sessions",
-             "<b>M2 Student queue</b>: join, live position, “It is your turn!” notice, cancel",
-             "<b>M3 Staff operations</b>: call next, complete, skip; only for assigned services",
-             "<b>M4 Service management</b>: create, edit, open and close services",
-             "<b>M5 Staff management</b>: accounts, service assignments, deactivation"], R + 14, y, col_w - 28)
-y -= 8
-c.setStrokeColor(GRID); c.line(R + 14, y, R + col_w - 14, y); y -= 10
-techs = [("Python 3.12 + Flask 3.1", "web framework"), ("SQLAlchemy 2.0 + SQLite", "data and constraints"),
-         ("Jinja2 + Bootstrap 5.3", "responsive UI"), ("pytest", "42 automated tests")]
-bw = (col_w - 28 - 10) / 2
-for i, (t, sub) in enumerate(techs):
-    bx = R + 14 + (i % 2) * (bw + 10); by = y - (i // 2) * 46
-    c.setFillColor(HEAD); c.setStrokeColor(GRID); c.roundRect(bx, by - 40, bw, 40, 6, fill=1, stroke=1)
-    c.setFillColor(NAVY); c.setFont("Cal-B", 13); c.drawCentredString(bx + bw / 2, by - 18, t)
-    c.setFillColor(colors.HexColor("#555555")); c.setFont("Cal", 11); c.drawCentredString(bx + bw / 2, by - 32, sub)
-y -= 2 * 46 + 4
-para("<b>Design patterns:</b> Factory Method (create_app), Decorator (role_required), "
-     "Facade (queue_service), Singleton (db).", R + 14, y, col_w - 28)
+xt = M + wa + G
+wt = PW - M - xt
+t = section(xt, y, wt, h, 6, "Technology Stack", boxed=False)
+tiles = [("BACKEND", "Python 3.12", "Flask 3.1"), ("DATABASE", "SQLite", "SQLAlchemy 2.0"),
+         ("FRONTEND", "HTML + Jinja2", "Bootstrap 5.3"), ("TESTING", "pytest", "42 automated tests"),
+         ("TOOLS", "VS Code", "Git + GitHub"), ("MANAGEMENT", "Jira", "3 sprints, 19 issues")]
+cols, tg = 3, 12
+tw2 = (wt - (cols - 1) * tg) / cols
+th = 70
+for i, (head, a, b) in enumerate(tiles):
+    tx2 = xt + (i % cols) * (tw2 + tg)
+    ty = t - 6 - (i // cols) * (th + 12)
+    c.setFillColor(colors.white); c.setStrokeColor(EDGE); c.setLineWidth(1)
+    c.roundRect(tx2, ty - th, tw2, th, 8, fill=1, stroke=1)
+    c.setFillColor(BLUE); c.roundRect(tx2, ty - 24, tw2, 24, 8, fill=1, stroke=0)
+    c.rect(tx2, ty - 24, tw2, 10, fill=1, stroke=0)
+    c.setFillColor(colors.white); c.setFont("Cal-B", 11); c.drawCentredString(tx2 + tw2 / 2, ty - 16, head)
+    c.setFillColor(NAVY); c.setFont("Cal-B", 12.5); c.drawCentredString(tx2 + tw2 / 2, ty - 42, a)
+    c.setFillColor(colors.HexColor("#4A5A6C")); c.setFont("Cal", 10.5); c.drawCentredString(tx2 + tw2 / 2, ty - 57, b)
 
-# ------------------------------------------------------------------ screenshots
-top3 = top2 - h2 - 20
-h3 = 214
-inner = PW - 2 * M
-y = panel(M, top3, inner, h3, "The Application")
-gap = 14
-mw, mh = PILImage.open(os.path.join(SHOTS, "04m_student_ticket_mobile.png")).size
-mob_w = (h3 - 44 - 34) * mw / mh
-sw = (inner - 28 - mob_w - 3 * gap) / 3
-x = M + 14
-for name, label in [("03_student_services", "Student: available services"),
-                    ("07_staff_queue", "Staff: serving the queue"),
-                    ("09_admin_services", "Admin: managing services")]:
-    yb = image(name, x, y, sw)
-    para(label, x, yb - 4, sw, capt)
-    x += sw + gap
-yb = image("04m_student_ticket_mobile", x, y, mob_w)
-para("Mobile: my ticket", x - 10, yb - 4, mob_w + 20, capt)
+# ------------------------------------------------------------------ row 4: features / screenshot / results
+y -= h + 20
+h = 160
+wf = 236
+t = section(M, y, wf, h, 7, "Key Features")
+marks(["Role-based login", "Join a queue in one click", "Live ticket position",
+       "Call / Complete / Skip", "Open and close services", "Staff accounts and assignments"],
+      M + 16, t - 2, wf - 26, "ring", gap=5)
+wr = 272
+xr = PW - M - wr
+xm = M + wf + G
+wm = xr - G - xm
+image(os.path.join(SHOTS, "07_staff_queue.png"), xm, y - 6, wm, h - 12, radius=12)
+t = section(xr, y, wr, h, 8, "Results")
+res = [("5 working, tested modules", "#F0A020"), ("42 / 42 automated tests pass", "#2E9E5B"),
+       ("Unique numbers under simultaneous joins", "#1E63B5"), ("< 35 ms slowest page (200 tickets)", "#7B4FC2"),
+       ("Live refresh within 5 seconds", "#1BA6B8"), ("Hashed passwords, CSRF, role checks", "#D9534F")]
+ry = t - 4
+for text, col in res:
+    c.setFillColor(colors.HexColor(col)); c.circle(xr + 24, ry - 6, 8.5, fill=1, stroke=0)
+    tick(xr + 19.5, ry - 10.5, 9, colors.white, 1.6)
+    c.setFillColor(INK); c.setFont("Cal-B", 10.6); c.drawString(xr + 40, ry - 9.5, text)
+    ry -= 22.5
 
-# ------------------------------------------------------------------ results
-top4 = top3 - h3 - 20
-h4 = top4 - 60
-y = panel(M, top4, inner, h4, "Results")
-stats = [("5", "working modules"), ("42 / 42", "tests passing"), ("29 + 12", "functional / non-functional reqs"),
-         ("< 35 ms", "slowest page with 200 tickets")]
-sw4 = (inner - 28 - 3 * 12) / 4
-for i, (big, small_) in enumerate(stats):
-    bx = M + 14 + i * (sw4 + 12)
-    c.setFillColor(colors.white); c.setStrokeColor(GRID); c.roundRect(bx, y - 70, sw4, 70, 6, fill=1, stroke=1)
-    c.setFillColor(BLUE); c.setFont("Cal-B", 28); c.drawCentredString(bx + sw4 / 2, y - 36, big)
-    c.setFillColor(colors.HexColor("#555555")); c.setFont("Cal", 12); c.drawCentredString(bx + sw4 / 2, y - 56, small_)
-y -= 86
-para("<b>Safe under load:</b> database constraints guarantee unique ticket numbers, one active ticket per "
-     "student and one Serving ticket per counter, even when requests arrive at the same moment.  "
-     "<b>Secure:</b> hashed passwords, CSRF tokens, and role checks on every request.  "
-     "<b>Future work:</b> SMS/e-mail alerts, waiting-time estimates, statistics for administrators.",
-     M + 14, y, inner - 28)
+# ------------------------------------------------------------------ row 5: screenshot strip
+y -= h + 18
+shots = [("01_login", "Login"), ("03_student_services", "Student: services"),
+         ("05_student_ticket_your_turn", "Student: it is your turn"), ("09_admin_services", "Admin: services")]
+sg = 14
+sw = (IW - 3 * sg) / 4
+for i, (n, lab) in enumerate(shots):
+    sx = M + i * (sw + sg)
+    yb = browser(n, sx, y, sw)
+    para(lab, sx, yb - 3, sw, cap)
+y = yb - 32
 
-# ------------------------------------------------------------------ footer
-c.setFillColor(NAVY); c.rect(0, 0, PW, 40, fill=1, stroke=0)
-c.setFillColor(colors.white); c.setFont("Cal", 12)
-c.drawCentredString(PW / 2, 15, "USQMS  •  Software Engineering Project, Phase 2  •  Flask • SQLAlchemy • Bootstrap")
+# ------------------------------------------------------------------ row 6: future work / conclusion / QR
+h = y - M
+wfw = 232
+t = section(M, y, wfw, h, 9, "Future Work")
+marks(["SMS / e-mail alerts", "Estimated waiting time", "Several counters per service",
+       "Statistics for administrators"], M + 16, t - 2, wfw - 26, "check", gap=3,
+      style=ParagraphStyle("fw", parent=item, fontSize=10.2, leading=12.4))
+wq = 196
+xq = PW - M - wq
+xc = M + wfw + G
+wc = xq - G - xc
+t = section(xc, y, wc, h, 10, "Conclusion")
+para("USQMS meets all 29 functional requirements with five working modules on a layered MVC architecture. "
+     "Database constraints keep the queue fair even under simultaneous requests, and every requirement is "
+     "covered by an automated test.", xc + 14, t - 2, wc - 28)
+c.setFillColor(colors.white); c.setStrokeColor(EDGE); c.setLineWidth(1.3)
+c.roundRect(xq, y - h, wq, h, 14, fill=1, stroke=1)
+url = VIDEO_URL or GITHUB_URL
+q = qr.QrCodeWidget(url)
+b0, b1, b2, b3 = q.getBounds()
+qs = h - 22
+dq = Drawing(qs, qs, transform=[qs / (b2 - b0), 0, 0, qs / (b3 - b1), 0, 0]); dq.add(q)
+renderPDF.draw(dq, c, xq + 10, y - h + 11)
+c.setFillColor(NAVY); c.setFont("Cal-B", 13)
+lab = ["SCAN FOR", "DEMO VIDEO"] if VIDEO_URL else ["SCAN FOR", "SOURCE CODE"]
+c.drawString(xq + qs + 18, y - h / 2 + 8, lab[0]); c.drawString(xq + qs + 18, y - h / 2 - 8, lab[1])
+c.setFillColor(BLUE); c.roundRect(xq + qs + 18, y - h / 2 - 32, 62, 15, 3, fill=1, stroke=0)
+c.setFillColor(colors.white); c.setFont("Cal-B", 9)
+c.drawCentredString(xq + qs + 49, y - h / 2 - 27.5, "VIDEO" if VIDEO_URL else "GITHUB")
+
 c.showPage(); c.save()
 print("wrote", OUT)
