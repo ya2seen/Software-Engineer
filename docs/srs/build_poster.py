@@ -145,6 +145,11 @@ def logo(x, y, fname, mono, caption):
     path = os.path.join(ASSETS, fname)
     r = 36
     if os.path.exists(path):
+        iw, ih = PILImage.open(path).size
+        if iw / ih > 1.4:                        # wide logo that already contains the name: rounded badge
+            bw = 170; bh = bw * ih / iw
+            image(path, x - bw / 2, y + bh / 2 + 6, bw, bh, radius=10, border=colors.white)
+            return
         c.drawImage(path, x - r, y - r, 2 * r, 2 * r, mask="auto", preserveAspectRatio=True)
     else:                                        # placeholder until the real logo file is added
         c.setFillColor(colors.white); c.setStrokeColor(BLUE); c.setLineWidth(2)
@@ -207,7 +212,7 @@ c.restoreState()
 
 # ------------------------------------------------------------------ header
 logo(M + 58, PH - 70, "logo_left.png", "SE", ["Software Engineering", "Course Project"])
-logo(PW - M - 58, PH - 70, "logo_right.png", "ECU", ["The Egyptian Chinese", "University"])
+logo(PW - M - 88, PH - 70, "logo_right.png", "ECU", ["The Egyptian Chinese", "University"])
 tw_ = stringWidth("USQMS", "Cal-B", 58)
 tx = PW / 2 - (tw_ + 90) / 2
 ticket_icon(tx, PH - 96)
