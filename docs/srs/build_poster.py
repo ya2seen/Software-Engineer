@@ -161,6 +161,28 @@ def logo(x, y, fname, mono, caption):
         c.drawCentredString(x, y - r - 13 - i * 12, line)
 
 
+def faculty_badge(x, y, line1="FACULTY OF", line2="COMPUTER SCIENCE", line3="Egyptian Chinese University"):
+    """Text badge in the same size and colours as the ECU logo badge (used when no faculty logo file exists)."""
+    bw, bh = 170, 61
+    bx, by = x - bw / 2, y - bh / 2 + 6          # same box as the ECU badge
+    c.saveState()
+    pth = c.beginPath(); pth.roundRect(bx, by, bw, bh, 10); c.clipPath(pth, stroke=0, fill=0)
+    c.linearGradient(bx, by, bx, by + bh, (colors.HexColor("#1F58BC"), colors.HexColor("#2F78DE")), extend=True)
+    c.restoreState()
+    c.setStrokeColor(colors.white); c.setLineWidth(1); c.roundRect(bx, by, bw, bh, 10, fill=0, stroke=1)
+    # monitor icon with </>
+    mx, my = bx + 10, by + 17
+    c.setFillColor(colors.white); c.roundRect(mx, my, 36, 26, 3, fill=1, stroke=0)
+    c.setFillColor(colors.HexColor("#1F58BC")); c.rect(mx + 3, my + 3, 30, 20, fill=1, stroke=0)
+    c.setFillColor(colors.white); c.rect(mx + 15, my - 6, 6, 6, fill=1, stroke=0)
+    c.roundRect(mx + 8, my - 9, 20, 3.5, 1.5, fill=1, stroke=0)
+    c.setFont("Cal-B", 11); c.drawCentredString(mx + 18, my + 9, "</>")
+    tx = bx + 54
+    c.setFillColor(colors.HexColor("#D6E4F8")); c.setFont("Cal-B", 8.5); c.drawString(tx, by + 44, line1)
+    c.setFillColor(colors.white); c.setFont("Cal-B", 12.3); c.drawString(tx, by + 29, line2)
+    c.setFillColor(colors.HexColor("#D6E4F8")); c.setFont("Cal-I", 8.5); c.drawString(tx, by + 14, line3)
+
+
 def ticket_icon(x, y, w=74, h=46):
     """Project mark: a queue ticket with its number."""
     c.setFillColor(TEAL); c.roundRect(x, y, w, h, 7, fill=1, stroke=0)
@@ -211,7 +233,10 @@ c.linearGradient(0, 0, 0, PH, (colors.HexColor("#BCD3EE"), colors.HexColor("#F4F
 c.restoreState()
 
 # ------------------------------------------------------------------ header
-logo(M + 58, PH - 70, "logo_left.png", "SE", ["Software Engineering", "Course Project"])
+if os.path.exists(os.path.join(ASSETS, "logo_left.png")):
+    logo(M + 88, PH - 70, "logo_left.png", "CS", ["Faculty of", "Computer Science"])
+else:
+    faculty_badge(M + 88, PH - 70)
 logo(PW - M - 88, PH - 70, "logo_right.png", "ECU", ["The Egyptian Chinese", "University"])
 tw_ = stringWidth("USQMS", "Cal-B", 58)
 tx = PW / 2 - (tw_ + 90) / 2
