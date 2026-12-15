@@ -68,7 +68,7 @@ tests/                 pytest – one file per module, test names match TC-01 ..
 docs/                  SRS PDF, screenshots, Jira CSV, test video script
 ```
 
-## How one request travels (useful in the discussion)
+## How one request travels
 
 This example follows a student who clicks **Join queue**:
 
