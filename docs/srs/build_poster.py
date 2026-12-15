@@ -1,4 +1,6 @@
-"""Build the A3 project poster:  cd docs/srs ; ..\\..\\.venv\\Scripts\\python build_poster.py
+"""Build the project poster:  cd docs/srs ; ..\\..\\.venv\\Scripts\\python build_poster.py [60x100|A3]
+
+Default is the 60 x 100 cm print size the course asks for; "A3" gives a small proof copy.
 
 Optional files (used automatically when present):
     docs/poster_assets/logo_left.png    faculty / department logo
@@ -6,6 +8,7 @@ Optional files (used automatically when present):
 VIDEOS holds the demo video links; each gets its own QR code.
 """
 import os
+import sys
 
 from PIL import Image as PILImage
 from reportlab.graphics import renderPDF
@@ -13,6 +16,7 @@ from reportlab.graphics.barcode import qr
 from reportlab.graphics.shapes import Drawing
 from reportlab.lib.enums import TA_JUSTIFY
 from reportlab.lib.pagesizes import A3
+from reportlab.lib.units import mm
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
@@ -32,9 +36,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.dirname(HERE)
 SHOTS = os.path.join(DOCS, "screenshots")
 ASSETS = os.path.join(DOCS, "poster_assets")
-OUT = os.path.join(DOCS, "USQMS_Poster_A3.pdf")
-
-PW, PH = A3
+FORMAT = sys.argv[1] if len(sys.argv) > 1 else "60x100"
+# The layout is drawn on a design canvas as wide as A3; the 60 x 100 cm poster has a taller
+# canvas (same 0.6 ratio) and the extra height X is shared out between the rows.
+PW = A3[0]
+if FORMAT == "A3":
+    PH, PAGE = A3[1], A3
+else:
+    PH, PAGE = PW * 100 / 60, (600 * mm, 1000 * mm)
+X = PH - A3[1]
+OUT = os.path.join(DOCS, "USQMS_Poster_%s.pdf" % FORMAT)
 M = 28
 IW = PW - 2 * M
 NAVY = colors.HexColor("#123C6E")
@@ -44,12 +55,13 @@ EDGE = colors.HexColor("#7EA6D8")
 BOXF = colors.HexColor("#F7FAFE")
 INK = colors.HexColor("#1D2733")
 
-body = ParagraphStyle("b", fontName="Cal", fontSize=10.6, leading=13.6, textColor=INK, alignment=TA_JUSTIFY)
+body = ParagraphStyle("b", fontName="Cal", fontSize=10.6 + X * 0.004, leading=13.6 + X * 0.005, textColor=INK, alignment=TA_JUSTIFY)
 item = ParagraphStyle("i", fontName="Cal-B", fontSize=10.6, leading=13.2, textColor=INK)
 small = ParagraphStyle("s", fontName="Cal", fontSize=9.6, leading=12, textColor=INK)
 cap = ParagraphStyle("c", fontName="Cal-I", fontSize=9, leading=11, textColor=colors.HexColor("#3C4B5C"), alignment=1)
 
-c = canvas.Canvas(OUT, pagesize=A3)
+c = canvas.Canvas(OUT, pagesize=PAGE)
+c.scale(PAGE[0] / PW, PAGE[1] / PH)
 c.setTitle("USQMS – Project Poster")
 
 
@@ -261,7 +273,7 @@ c.drawCentredString(PW / 2, PH - 209, "   •   ".join(names[3:]))
 # ------------------------------------------------------------------ row 1: abstract / introduction
 G = 16
 y = PH - 236
-h = 96
+h = 96 + X * 0.10
 w2 = (IW - G) / 2
 t = section(M, y, w2, h, 1, "Abstract")
 para("USQMS is a web-based queue management system for university service offices. Students take a virtual "
@@ -275,26 +287,26 @@ para("Offices such as Student Affairs and the Finance Office serve hundreds of s
      M + w2 + G + 14, t - 4, w2 - 28)
 
 # ------------------------------------------------------------------ row 2: problem / solution / phones
-y -= h + 20
-h = 140
+y -= h + 20 + X * 0.02
+h = 140 + X * 0.22
 w3 = 262
 t = section(M, y, w3, h, 3, "Problem Statement")
 marks(["Crowding around service counters", "No idea of position or waiting time",
        "Leaving the line means losing your place", "Order kept by hand at the counter",
-       "No record of who was served or skipped"], M + 16, t - 2, w3 - 26, "box")
+       "No record of who was served or skipped"], M + 16, t - 2, w3 - 26, "box", gap=6 + X * 0.035)
 x2 = M + w3 + G
 t = section(x2, y, w3, h, 4, "Proposed Solution")
 marks(["Virtual daily tickets (001, 002, ...)", "Live position, refreshed every 5 s",
        "“It is your turn!” notice", "One-click Call / Complete / Skip",
-       "Role-based access: Student, Staff, Admin"], x2 + 16, t - 2, w3 - 26, "check")
+       "Role-based access: Student, Staff, Admin"], x2 + 16, t - 2, w3 - 26, "check", gap=6 + X * 0.035)
 x3 = x2 + w3 + G
 rest = PW - M - x3
 fw = phone("04m_student_ticket_mobile", x3 + 8, y + 4, h + 4)
 phone("07m_staff_queue_mobile", x3 + rest - fw - 8, y + 4, h + 4)
 
 # ------------------------------------------------------------------ row 3: architecture / technology stack
-y -= h + 20
-h = 188
+y -= h + 20 + X * 0.02
+h = 188 + X * 0.22
 wa = 400
 t = section(M, y, wa, h, 5, "System Architecture")
 arch(M + 12, t - 2, wa - 24, h - 34)
@@ -307,7 +319,8 @@ tiles = [("BACKEND", "Python 3.12", "Flask 3.1"), ("DATABASE", "SQLite", "SQLAlc
          ("TOOLS", "VS Code", "Git + GitHub"), ("MANAGEMENT", "Jira", "3 sprints, 19 issues")]
 cols, tg = 3, 12
 tw2 = (wt - (cols - 1) * tg) / cols
-th = 70
+th = 70 + X * 0.08
+off = (th - 70) / 2
 for i, (head, a, b) in enumerate(tiles):
     tx2 = xt + (i % cols) * (tw2 + tg)
     ty = t - 6 - (i // cols) * (th + 12)
@@ -316,17 +329,17 @@ for i, (head, a, b) in enumerate(tiles):
     c.setFillColor(BLUE); c.roundRect(tx2, ty - 24, tw2, 24, 8, fill=1, stroke=0)
     c.rect(tx2, ty - 24, tw2, 10, fill=1, stroke=0)
     c.setFillColor(colors.white); c.setFont("Cal-B", 11); c.drawCentredString(tx2 + tw2 / 2, ty - 16, head)
-    c.setFillColor(NAVY); c.setFont("Cal-B", 12.5); c.drawCentredString(tx2 + tw2 / 2, ty - 42, a)
-    c.setFillColor(colors.HexColor("#4A5A6C")); c.setFont("Cal", 10.5); c.drawCentredString(tx2 + tw2 / 2, ty - 57, b)
+    c.setFillColor(NAVY); c.setFont("Cal-B", 12.5); c.drawCentredString(tx2 + tw2 / 2, ty - 42 - off, a)
+    c.setFillColor(colors.HexColor("#4A5A6C")); c.setFont("Cal", 10.5); c.drawCentredString(tx2 + tw2 / 2, ty - 57 - off, b)
 
 # ------------------------------------------------------------------ row 4: features / screenshot / results
-y -= h + 20
-h = 160
+y -= h + 20 + X * 0.02
+h = 160 + X * 0.20
 wf = 236
 t = section(M, y, wf, h, 7, "Key Features")
 marks(["Role-based login", "Join a queue in one click", "Live ticket position",
        "Call / Complete / Skip", "Open and close services", "Staff accounts and assignments"],
-      M + 16, t - 2, wf - 26, "ring", gap=5)
+      M + 16, t - 2, wf - 26, "ring", gap=5 + X * 0.03)
 wr = 272
 xr = PW - M - wr
 xm = M + wf + G
@@ -341,10 +354,10 @@ for text, col in res:
     c.setFillColor(colors.HexColor(col)); c.circle(xr + 24, ry - 6, 8.5, fill=1, stroke=0)
     tick(xr + 19.5, ry - 10.5, 9, colors.white, 1.6)
     c.setFillColor(INK); c.setFont("Cal-B", 10.6); c.drawString(xr + 40, ry - 9.5, text)
-    ry -= 22.5
+    ry -= 22.5 + X * 0.03
 
 # ------------------------------------------------------------------ row 5: screenshot strip
-y -= h + 18
+y -= h + 18 + X * 0.02
 shots = [("01_login", "Login"), ("03_student_services", "Student: services"),
          ("05_student_ticket_your_turn", "Student: it is your turn"), ("09_admin_services", "Admin: services")]
 sg = 14
@@ -360,7 +373,7 @@ h = y - M
 wfw = 232
 t = section(M, y, wfw, h, 9, "Future Work")
 marks(["SMS / e-mail alerts", "Estimated waiting time", "Several counters per service",
-       "Statistics for administrators"], M + 16, t - 2, wfw - 26, "check", gap=3,
+       "Statistics for administrators"], M + 16, t - 2, wfw - 26, "check", gap=3 + X * 0.05,
       style=ParagraphStyle("fw", parent=item, fontSize=10.2, leading=12.4))
 wq = 262
 xq = PW - M - wq
