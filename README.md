@@ -84,46 +84,5 @@ This example follows a student who clicks **Join queue**:
    - A partial unique index blocks a second active ticket for the same student.
 6. **Back to the view.** The controller flashes "Ticket 001 created" and redirects to `/student/ticket`.
 
-## Questions you will probably be asked
 
-**Why MVC plus a service layer?**
-- The controllers stay thin: they handle HTTP, redirects and flash messages.
-- The rules live in one place, `app/services`, so tests can call them directly.
-- The templates never touch the database.
 
-**What stops two people from getting the same number?**
-- The database UNIQUE constraint, together with the retry loop in `join_queue`.
-- Checking in Python alone is not enough, because two requests can both pass the check before either one saves.
-
-**What stops staff from calling two tickets at once, or calling a ticket the student just cancelled?**
-- A partial unique index allows only one Serving ticket per service.
-- `call_next`, `cancel_ticket`, `finish_ticket` and similar functions use a conditional `UPDATE ... WHERE status = 'Waiting'`. If the row has already changed, nothing is updated and the user gets a clear message.
-
-**How does the page update by itself?**
-- `live.js` fetches `/student/ticket/status` (or `/staff/queue/<id>/status`) every 5 seconds.
-- The JSON includes a `version` string. When it changes, the page reloads.
-- This is simpler than WebSockets and meets NFR-02 (refresh within 5 s).
-
-**How are passwords stored?**
-- As salted scrypt hashes, made with Werkzeug's `generate_password_hash`.
-- The plain password is never stored (TC-09).
-
-**What do the security controls cover?**
-- A session ends after 30 minutes.
-- Session cookies are HttpOnly and SameSite.
-- Every POST must carry a CSRF token.
-- Every route checks the user's role.
-- Staff must also be assigned to the service they operate (TC-32).
-- A deactivated user is logged out on their next request (TC-42).
-
-**Design patterns used**
-- *Factory Method*: `create_app()` builds the app with different configurations, one for tests and one for the real run.
-- *Decorator*: `role_required` adds access checks to routes without changing them.
-- *Facade*: `queue_service` gives the controllers one simple call per use case.
-- *Singleton*: there is a single `db` object in `extensions.py`.
-
-**How was it tested?**
-- There is one pytest test per test case (TC-01 to TC-42).
-- The tests run against a fresh in-memory SQLite database.
-- They cover all 5 modules and the database rules.
-- The cases marked V are also shown by hand in the video (`docs/TEST_VIDEO_SCRIPT.md`).
