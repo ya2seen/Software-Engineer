@@ -689,8 +689,10 @@ story += [P("18. Testing", h1),
           P("18.1 Approach", h2),
           P("Every test case below is automated with pytest using the Flask test client and a fresh in-memory "
             "database, so the tests are repeatable. The test cases marked <b>V</b> are also executed manually "
-            "through the browser in the recorded test video (docs/TEST_VIDEO_SCRIPT.md). The ID column also gives "
+            "through the browser in the recorded demo videos. The ID column also gives "
             "the module (M1 Authentication, M2 Student, M3 Staff, M4 Services, M5 Staff administration)."),
+          P("Demo videos: Part 1, log in and administration: <font face='Courier'>https://youtu.be/vRAP3JBJtVM</font>; "
+            "Part 2, student queue and staff operations: <font face='Courier'>https://youtu.be/3GIU0xO7W6Q</font>."),
           CondPageBreak(120), P("18.2 Test Cases", h2nk)]
 rows = [["ID", "Req.", "Test case and steps", "Expected result", "Result"]]
 for (tid, mod, req, title, steps, exp, fn, vid) in CASES:

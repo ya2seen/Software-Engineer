@@ -3,7 +3,7 @@
 Optional files (used automatically when present):
     docs/poster_assets/logo_left.png    faculty / department logo
     docs/poster_assets/logo_right.png   university logo
-Set VIDEO_URL once the demo video is online: the QR code then points to it instead of GitHub.
+VIDEOS holds the demo video links; each gets its own QR code.
 """
 import os
 
@@ -21,7 +21,8 @@ from reportlab.platypus import Paragraph
 from kit import colors
 
 GITHUB_URL = "https://github.com/ya2seen/Software-Engineer"
-VIDEO_URL = ""          # e.g. a YouTube / Google Drive link to the demo video
+VIDEOS = [("PART 1", "https://youtu.be/vRAP3JBJtVM"),
+          ("PART 2", "https://youtu.be/3GIU0xO7W6Q")]
 
 TEAM = [("Sameh Hassan Rafet", "692400159"), ("Yassin Amr Kotb", "692400629"),
         ("Yousef Mohamed Sayed", "692400265"), ("Youssef Mohsen Khairy", "622500010"),
@@ -361,7 +362,7 @@ t = section(M, y, wfw, h, 9, "Future Work")
 marks(["SMS / e-mail alerts", "Estimated waiting time", "Several counters per service",
        "Statistics for administrators"], M + 16, t - 2, wfw - 26, "check", gap=3,
       style=ParagraphStyle("fw", parent=item, fontSize=10.2, leading=12.4))
-wq = 196
+wq = 262
 xq = PW - M - wq
 xc = M + wfw + G
 wc = xq - G - xc
@@ -371,18 +372,18 @@ para("USQMS meets all 29 functional requirements with five working modules on a 
      "covered by an automated test.", xc + 14, t - 2, wc - 28)
 c.setFillColor(colors.white); c.setStrokeColor(EDGE); c.setLineWidth(1.3)
 c.roundRect(xq, y - h, wq, h, 14, fill=1, stroke=1)
-url = VIDEO_URL or GITHUB_URL
-q = qr.QrCodeWidget(url)
-b0, b1, b2, b3 = q.getBounds()
-qs = h - 22
-dq = Drawing(qs, qs, transform=[qs / (b2 - b0), 0, 0, qs / (b3 - b1), 0, 0]); dq.add(q)
-renderPDF.draw(dq, c, xq + 10, y - h + 11)
-c.setFillColor(NAVY); c.setFont("Cal-B", 13)
-lab = ["SCAN FOR", "DEMO VIDEO"] if VIDEO_URL else ["SCAN FOR", "SOURCE CODE"]
-c.drawString(xq + qs + 18, y - h / 2 + 8, lab[0]); c.drawString(xq + qs + 18, y - h / 2 - 8, lab[1])
-c.setFillColor(BLUE); c.roundRect(xq + qs + 18, y - h / 2 - 32, 62, 15, 3, fill=1, stroke=0)
-c.setFillColor(colors.white); c.setFont("Cal-B", 9)
-c.drawCentredString(xq + qs + 49, y - h / 2 - 27.5, "VIDEO" if VIDEO_URL else "GITHUB")
+c.setFillColor(NAVY); c.setFont("Cal-B", 11.5)
+c.drawCentredString(xq + wq / 2, y - 15, "SCAN FOR THE DEMO VIDEOS")
+qs = min(h - 42, (wq - 40) / 2)
+for k, (lab, url) in enumerate(VIDEOS):
+    q = qr.QrCodeWidget(url, barBorder=0)
+    b0, b1, b2, b3 = q.getBounds()
+    qx = xq + 12 + k * (qs + 12) + ((wq - 24 - 2 * qs - 12) / 2)
+    dq = Drawing(qs, qs, transform=[qs / (b2 - b0), 0, 0, qs / (b3 - b1), 0, 0]); dq.add(q)
+    renderPDF.draw(dq, c, qx, y - 21 - qs)
+    c.setFillColor(BLUE); c.roundRect(qx, y - h + 5, qs, 14, 3, fill=1, stroke=0)
+    c.setFillColor(colors.white); c.setFont("Cal-B", 9.5)
+    c.drawCentredString(qx + qs / 2, y - h + 9, lab)
 
 c.showPage(); c.save()
 print("wrote", OUT)

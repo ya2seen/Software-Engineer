@@ -19,6 +19,11 @@ Stack: Python 3.12, Flask 3.1, SQLAlchemy 2.0 with SQLite, Jinja2, and Bootstrap
 | Khaled Tokal Ali | 622500011 |
 | Yassin Zakaria Farouk | 692400164 |
 
+## Demo videos
+
+- Part 1 – Log in and administration: https://youtu.be/vRAP3JBJtVM
+- Part 2 – Student queue and staff operations: https://youtu.be/3GIU0xO7W6Q
+
 ## Run it
 
 Run these in PowerShell, inside this folder:
