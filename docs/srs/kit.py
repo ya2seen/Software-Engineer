@@ -210,7 +210,7 @@ def act_join2():
     D.arrow([(EX, 403), (EX, 418)])
     D.final(EX, 427)
     D.arrow([(MX, 354), (MX, 376)], "[no]", (MX + 5, 368))
-    D.action(MX, 392, 160, "Lock the service's daily counter and allocate the next number")
+    D.action(MX, 392, 160, "Allocate the next number (today's highest + 1, retry if taken)")
     D.arrow([(MX, 409), (MX, 426)])
     D.action(MX, 439, 160, "Save the ticket (status = Waiting)")
     D.arrow([(MX, 452), (MX, 472)])
