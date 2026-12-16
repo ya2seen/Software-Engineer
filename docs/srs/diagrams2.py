@@ -219,7 +219,7 @@ def architecture():
         fill=colors.HexColor("#FFF4D6"), stroke=colors.HexColor("#C9A227"), tsize=8.5)
     box(D, 20, 185, 300, 56, "CONTROLLER - blueprints",
         ["auth  |  student  |  staff  |  admin", "@role_required decorators guard every route"])
-    box(D, 334, 185, 150, 56, "VIEW - Jinja2 templates", ["base.html + 13 page templates", "static: style.css, live.js"])
+    box(D, 334, 185, 150, 56, "VIEW - Jinja2 templates", ["base.html + 11 page templates", "static: style.css, live.js"])
     box(D, 20, 255, 300, 56, "SERVICE layer (business rules)",
         ["auth_service  |  queue_service  |  admin_service", "QueueError, AccessDenied, ValidationError"])
     box(D, 334, 255, 150, 56, "MODEL - SQLAlchemy ORM", ["User, Service, Ticket", "Role, TicketStatus"])

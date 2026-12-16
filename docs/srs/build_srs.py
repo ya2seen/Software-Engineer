@@ -275,7 +275,7 @@ story += [P("5. Nonfunctional Requirements", h1),
                   "PERMANENT_SESSION_LIFETIME = 30 min, HttpOnly SameSite cookies, per-session CSRF token checked on "
                   "every POST (TC-10). HTTPS is required when deployed."],
                  ["NFR-05", "Security", "Role and assignment checks shall run on the server for every request.",
-                  "@role_required on every route and require_assignment() in the service layer (TC-08, TC-32)."],
+                  "@role_required on every protected route and require_assignment() in the service layer (TC-08, TC-32)."],
                  ["NFR-06", "Integrity", "Simultaneous requests shall never create duplicate numbers, two active "
                   "tickets for a student, or two Serving tickets for a service.",
                   "UNIQUE(service_id, queue_date, daily_number), two partial unique indexes, and conditional "
@@ -582,7 +582,7 @@ story += [P("13. Design Patterns", h1),
                   "the factory builds a configured Flask app on demand for each case."],
                  ["Decorator", "@role_required / @login_required in app/utils/security.py",
                   "Every route must check login and role. The decorator wraps the view and adds the check "
-                  "without repeating code in 25 functions."],
+                  "without repeating code in 20 route functions."],
                  ["Facade", "queue_service, admin_service",
                   "One simple function per use case (join_queue, call_next, ...) hides the queries, assignment "
                   "checks, conditional updates and retries from the controllers."],
@@ -627,8 +627,8 @@ story += [KeepTogether([P("15.1 Responsive Design (Mobile)", h2),
 # =========================================================================== 16 Implementation
 story += [P("16. Implementation", h1),
           P("16.1 Modules", h2),
-          P("The system is implemented as five modules. Each one has its own controller, uses the shared service "
-            "and model layers, and has its own test file. All five work and are tested."),
+          P("The system is implemented as five modules. Each one has its own controller routes and tests and uses the "
+            "shared service and model layers (M4 and M5 share the admin controller and test file). All five work and are tested."),
           table([["Module", "Use cases", "Controller", "Service functions", "Tests"],
                  ["M1 Authentication & authorization", "UC-01", "controllers/auth.py, utils/security.py",
                   "auth_service.authenticate", "test_auth.py (10)"],
