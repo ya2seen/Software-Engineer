@@ -363,10 +363,58 @@ class Seq:
         fr[5] = self.y
         self.y += 10
 
+    # --- activation bars (execution occurrences)
+    def _activations(self):
+        """Work out when each participant is busy, from the order of calls and returns.
+
+        A participant becomes active when it receives a call and stops when it returns to its caller.
+        Inside an alt frame a later branch starts again at that branch's divider line.
+        """
+        dividers = sorted([f[4] + 13 for f in self.frames] + [ey for f in self.frames for ey, _ in f[6]])
+        open_at, last_end, spans = {}, {}, []
+
+        def start(i, y, reopen):
+            if i == 0 or i in open_at:      # the actor itself gets no bar
+                return
+            y0 = y - 4
+            if reopen:
+                prev = [d for d in dividers if last_end.get(i, -1) < d < y]
+                if prev:
+                    y0 = prev[0] + 2
+            open_at[i] = y0
+
+        def stop(i, y):
+            # a return also ends anything it called that is still open (callees sit to its right)
+            for j in sorted(k for k in open_at if k >= i):
+                spans.append((j, open_at.pop(j), y + 2))
+                last_end[j] = y
+
+        for op in self.ops:
+            if op[0] == "msg":
+                _, a, b, _t, ret, y = op
+                if ret:
+                    start(a, y, True)
+                    start(b, y, True)
+                    stop(a, y)
+                else:
+                    start(a, y, True)
+                    start(b, y, False)
+            elif op[0] == "self":
+                start(op[1], op[3], True)
+        end_y = self.y + 2
+        for i, y0 in list(open_at.items()):
+            spans.append((i, y0, end_y))
+        return spans
+
     # --- drawing
     def draw(self):
         H = self.y + 12
         D = Dia(self.w, H)
+        spans = self._activations()
+        BW = 8
+
+        def busy(i, y):
+            return any(s[0] == i and s[1] <= y <= s[2] for s in spans)
         for f in self.frames:
             kind, guard, a, b, y0, y1, elses = f
             x0, x1 = self.xs[a] - 38, self.xs[b] + 38
@@ -376,10 +424,8 @@ class Seq:
             D.d.add(Polygon([x0, D.Y(y0), x0 + lw, D.Y(y0), x0 + lw, D.Y(y0 + 9), x0 + lw - 5, D.Y(y0 + 13),
                              x0, D.Y(y0 + 13)], fillColor=HEAD, strokeColor=GREY, strokeWidth=0.8))
             D.text(x0 + 5, y0 + 10, kind, 8, "Cal-B", "start", NAVY)
-            D.text(x0 + lw + 5, y0 + 10, guard, 8, "Cal-I", "start", INK)
             for ey, eg in elses:
                 D.d.add(Line(x0, D.Y(ey), x1, D.Y(ey), strokeColor=GREY, strokeWidth=0.8, strokeDashArray=[4, 3]))
-                D.text(x0 + 5, ey + 11, eg, 8, "Cal-I", "start", INK)
         # lifelines and heads
         for i, (label, actor) in enumerate(self.parts):
             x = self.xs[i]
@@ -397,20 +443,33 @@ class Seq:
                 D.text(x, top + 36, label, 8.5, "Cal-B", "middle", INK)
                 ly = top + 46
             D.d.add(Line(x, D.Y(ly), x, D.Y(H - 4), strokeColor=GREY, strokeWidth=0.7, strokeDashArray=[3, 3]))
+        for i, y0, y1 in spans:
+            x = self.xs[i]
+            D.d.add(Rect(x - BW / 2, D.Y(y1), BW, y1 - y0, fillColor=colors.white, strokeColor=INK,
+                         strokeWidth=0.8))
+        for op in self.ops:
+            if op[0] == "self":
+                _, a, text, y = op       # nested bar for a call an object makes on itself
+                x = self.xs[a] + 3
+                D.d.add(Rect(x - BW / 2, D.Y(y + 15), BW, 11, fillColor=HEAD, strokeColor=INK, strokeWidth=0.8))
         for op in self.ops:
             if op[0] == "msg":
                 _, a, b, text, ret, y = op
                 xa, xb = self.xs[a], self.xs[b]
                 d = 1 if xb > xa else -1
+                if busy(a, y):
+                    xa += d * BW / 2
+                if busy(b, y):
+                    xb -= d * BW / 2
                 _line(D, [(xa, y), (xb - d * 0.5, y)], dash=[4, 2] if ret else None)
                 _head(D, (xa, y), (xb, y), "open" if ret else "filled")
-                D.text((xa + xb) / 2, y - 3, text, 7.6, "Cal-I" if ret else "Cal", "middle", INK)
+                D.text((self.xs[a] + self.xs[b]) / 2, y - 3, text, 7.6, "Cal-I" if ret else "Cal", "middle", INK)
             elif op[0] == "self":
                 _, a, text, y = op
-                x = self.xs[a]
-                _line(D, [(x, y), (x + 22, y), (x + 22, y + 11), (x + 1, y + 11)])
-                _head(D, (x + 22, y + 11), (x, y + 11), "filled")
-                D.text(x + 26, y + 8, text, 7.6, "Cal", "start", INK)
+                x = self.xs[a] + BW / 2
+                _line(D, [(x, y), (x + 20, y), (x + 20, y + 11), (x + 3.5, y + 11)])
+                _head(D, (x + 20, y + 11), (x + 3, y + 11), "filled")
+                D.text(x + 24, y + 8, text, 7.6, "Cal", "start", INK)
             elif op[0] == "note":
                 _, a, text, y, w = op
                 x = self.xs[a] + 8
@@ -420,6 +479,15 @@ class Seq:
                                  x, D.Y(y + 14)], fillColor=colors.HexColor("#FFF9DB"),
                                 strokeColor=colors.HexColor("#C9A227"), strokeWidth=0.7))
                 D.text(x + 4, y + 8, text, 7.3, "Cal-I", "start", INK)
+        # guards last, on a white backing, so activation bars never hide them
+        for f in self.frames:
+            kind, guard, a, b, y0, y1, elses = f
+            x0 = max(2, self.xs[a] - 38)
+            lw = tw(kind, 8, "Cal-B") + 12
+            for gx, gy, g in [(x0 + lw + 5, y0 + 10, guard)] + [(x0 + 5, ey + 11, eg) for ey, eg in elses]:
+                D.d.add(Rect(gx - 1.5, D.Y(gy + 2.5), tw(g, 8, "Cal-I") + 3, 10.5, fillColor=colors.white,
+                             strokeColor=None, strokeWidth=0))
+                D.text(gx, gy, g, 8, "Cal-I", "start", INK)
         return D.d
 
 
